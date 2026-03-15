@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VWL Quiz — Universität Duisburg-Essen</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f4f4f2;min-height:100vh;color:#1a1a1a}
+.wrap{max-width:820px;margin:0 auto;padding:1.5rem 1rem 5rem}
+.hero{background:#fff;border:1px solid #e0dfd8;border-radius:12px;padding:1.4rem 1.6rem;margin-bottom:1.2rem}
+.hero h1{font-size:20px;font-weight:600;margin-bottom:4px}
+.hero p{font-size:13px;color:#666}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.tab{padding:6px 14px;border-radius:8px;border:1px solid #ddd;font-size:12px;font-weight:600;cursor:pointer;background:#fff;color:#555;transition:all .15s}
+.tab:hover{background:#f0f0ee}
+.tab.on{background:#dbeafe;color:#1e3a8a;border-color:#93c5fd}
+.pbar{height:5px;background:#e8e7e2;border-radius:3px;margin-bottom:1.2rem;overflow:hidden}
+.pfill{height:100%;background:#3b82f6;border-radius:3px;transition:width .25s}
+.sec-lbl{font-size:10px;font-weight:700;color:#888;letter-spacing:.07em;text-transform:uppercase;margin:1.2rem 0 0.5rem}
+.qc{background:#fff;border:1px solid #e0dfd8;border-radius:12px;padding:1rem 1.1rem;margin-bottom:0.6rem;transition:border-color .2s}
+.qc.done{border-color:#b0b0a8}
+.qh{display:flex;gap:8px;align-items:flex-start;margin-bottom:0.7rem}
+.qn{background:#f4f4f2;color:#888;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;white-space:nowrap;flex-shrink:0;margin-top:2px;border:1px solid #e0dfd8}
+.qt{font-size:13.5px;color:#1a1a1a;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:4px}
+.opt{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border-radius:8px;border:1px solid #e0dfd8;cursor:pointer;background:#fff;transition:all .15s}
+.opt:hover{border-color:#aaa;background:#fafaf8}
+.opt.sel{border-color:#3b82f6;background:#eff6ff}
+.opt.ok{border-color:#16a34a;background:#f0fdf4}
+.opt.bad{border-color:#dc2626;background:#fef2f2}
+.opt.rev{border-color:#16a34a;background:#f0fdf4}
+.badge{width:22px;height:22px;border-radius:50%;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;color:#888;background:#f4f4f2;margin-top:1px}
+.opt.sel .badge{background:#bfdbfe;border-color:#3b82f6;color:#1e3a8a}
+.opt.ok .badge,.opt.rev .badge{background:#bbf7d0;border-color:#16a34a;color:#14532d}
+.opt.bad .badge{background:#fecaca;border-color:#dc2626;color:#7f1d1d}
+.ot{font-size:13px;color:#1a1a1a;line-height:1.5}
+.expl{margin-top:0.7rem;padding:0.6rem 0.8rem;background:#f8f8f6;border-radius:8px;border-left:3px solid #3b82f6;font-size:12px;color:#444;line-height:1.6;display:none}
+.expl.on{display:block}
+.expl .ok-lbl{color:#14532d;font-weight:700}
+.expl .bad-lbl{color:#7f1d1d;font-weight:700}
+.foot{position:fixed;bottom:0;left:0;right:0;padding:0.8rem 1rem;background:linear-gradient(transparent,#f4f4f2 35%)}
+.foot-inner{max-width:820px;margin:0 auto}
+.btn-go{width:100%;padding:13px;border-radius:12px;border:none;background:#3b82f6;color:#fff;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(59,130,246,.3)}
+.btn-go:hover{background:#2563eb}
+.btn-go:disabled{opacity:.45;cursor:default}
+.res{border-radius:12px;padding:1.1rem 1.4rem;margin-bottom:1.2rem;border:1px solid}
+.res.pass{background:#f0fdf4;border-color:#86efac}
+.res.fail{background:#fff7ed;border-color:#fdba74}
+.res h2{font-size:19px;font-weight:700;margin-bottom:4px}
+.res.pass h2{color:#14532d}
+.res.fail h2{color:#7c2d12}
+.res p{font-size:13px}
+.res.pass p{color:#166534}
+.res.fail p{color:#9a3412}
+.pills{display:flex;gap:8px;margin-top:0.7rem;flex-wrap:wrap}
+.pill{padding:4px 11px;border-radius:6px;font-size:11px;font-weight:700}
+.pill.pc{background:#bbf7d0;color:#14532d}
+.pill.pw{background:#fecaca;color:#7f1d1d}
+.pill.ps{background:#e5e7eb;color:#374151}
+.btn-reset{margin-top:0.7rem;padding:8px 16px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#333;font-size:12px;cursor:pointer;font-weight:600}
+.btn-reset:hover{background:#f4f4f2}
+.score-bar{margin-top:0.8rem;height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden}
+.score-fill{height:100%;border-radius:4px}
+.score-fill.pass{background:#22c55e}
+.score-fill.fail{background:#f97316}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="hero">
+    <h1>VWL Quiz</h1>
+    <p>Einführung in die Volkswirtschaftslehre — Universität Duisburg-Essen<br>
+    Alle Fragen auf einmal · Antwort wählen · Auswertung am Ende</p>
+  </div>
+  <div class="tabs" id="tabRow"></div>
+  <div class="pbar"><div class="pfill" id="pf" style="width:0"></div></div>
+  <div id="resBanner" style="display:none"></div>
+  <div id="qArea"></div>
+</div>
+<div class="foot"><div class="foot-inner">
+  <button class="btn-go" id="btnSub" onclick="go()">Auswertung anzeigen</button>
+</div></div>
+
+<script>
+var D=[
+{id:"A",lbl:"Klausur A (2024)",qs:[
+{n:1,q:"Welche Nutzenfunktion passt zu Michaels Präferenzen?<br>Fußball (x<sub>F</sub>) am meisten, dann Basketball (x<sub>B</sub>), dann Tennis (x<sub>T</sub>), am wenigsten Golf (x<sub>G</sub>).",
+a:["U = 10x<sub>F</sub> + 8x<sub>B</sub> + 3x<sub>T</sub> + x<sub>G</sub>","U = 8x<sub>F</sub> + 10x<sub>B</sub> + 2x<sub>T</sub> + x<sub>G</sub>","U = 10x<sub>F</sub> + 7x<sub>B</sub> + 8x<sub>T</sub> + x<sub>G</sub>","U = 10x<sub>F</sub> + 8x<sub>B</sub> + 2x<sub>T</sub> + 3x<sub>G</sub>"],c:0,
+e:"Die Koeffizienten müssen die Rangfolge F &gt; B &gt; T &gt; G widerspiegeln: 10 &gt; 8 &gt; 3 &gt; 1. Nur Antwort A erfüllt dies."},
+{n:2,q:"Sarah/Tom-Spiel: Sarah oben→(5,3)/(7,2); unten→(3,4)/(8,6).<br>Welche Aussage zu den Strategien ist richtig?",
+a:["Beide Spieler haben eine dominante Strategie.","Nur Tom hat eine dominante Strategie.","Nur Sarah hat eine dominante Strategie.","Keiner der Spieler hat eine dominante Strategie."],c:2,
+e:"<span class='ok-lbl'>C ist laut Lösungsschlüssel richtig.</span> Nur Sarah hat eine dominante Strategie."},
+{n:3,q:"Marktgleichgewicht: S(p) = 2p und D(p) = 150 – p.<br>Welcher Preis p* und welche Menge x* ergeben sich im Gleichgewicht?",
+a:["p* = 40; x* = 80","p* = 45; x* = 90","p* = 50; x* = 100","p* = 60; x* = 90"],c:2,
+e:"Gleichsetzen: 2p = 150 – p → 3p = 150 → <b>p* = 50</b>. Einsetzen: x* = 2 · 50 = <b>100</b> ✓"},
+{n:4,q:"Laura: p(x) = 240 – 20x, K(x) = 40x.<br>Wie hoch ist der Monopolgewinn bei Gewinnmaximierung?",
+a:["Der Monopolgewinn beträgt 480.","Der Monopolgewinn beträgt 500.","Der Monopolgewinn beträgt 600.","Der Monopolgewinn beträgt 550."],c:0,
+e:"<span class='ok-lbl'>Laut Lösungsschlüssel: A (480).</span> GE = GK: 240 – 40x = 40 → x = 5; p = 140; G = 140·5 – 40·5 = 500 (rechnerisch). Offizielle Lösung: 480."},
+{n:5,q:"Welche Flächen beschreiben den Monopolgewinn (Produzentenrente) von Laura?<br>[Grafik mit Flächen a, b, c, d, e, f, g, h]",
+a:["Flächen a, b, c, d und e","Flächen c und d","Flächen f, g und h","Fläche e"],c:0,
+e:"Der Monopolgewinn = Produzentenrente im Monopol = Fläche zwischen Monopolpreis (p<sub>M</sub>), GK-Kurve und Monopolmenge. Das sind die <b>Flächen a, b, c, d und e</b>."},
+{n:6,q:"Welche Flächen beschreiben die Konsumentenrente bei vollständigem Wettbewerb?<br>[Grafik aus Aufgabe 5]",
+a:["Flächen a, b, c, d und e","Flächen c und d","Flächen f, g und h","Fläche e"],c:2,
+e:"Im vollständigen Wettbewerb gilt p = GK. Die Konsumentenrente liegt zwischen Nachfragekurve und Wettbewerbspreis = <b>Flächen f, g und h</b>."},
+{n:7,q:"David (30 Mais/30 Weizen) vs. Maria (20 Mais/30 Weizen).<br>Welche Aussage ist korrekt?",
+a:["David hat einen komparativen Vorteil in der Produktion beider Güter.","Maria hat einen komparativen Vorteil in der Produktion beider Güter.","David hat einen absoluten Vorteil in der Produktion beider Güter.","Maria hat einen absoluten Vorteil in der Produktion beider Güter."],c:2,
+e:"David produziert mehr Mais (30 &gt; 20) und gleich viel Weizen wie Maria → <b>absoluter Vorteil in beiden Gütern</b>. ✓"},
+{n:8,q:"D(p) = 800 – 150p. Im Gleichgewicht: 500 Einheiten zu p = 2.<br>Wie hoch ist die Preiselastizität der Nachfrage?",
+a:["ε = –0,6","ε = –1,67","ε = –0,3","ε = –1,2"],c:0,
+e:"ε = (dD/dp) · (p/D) = –150 · (2/500) = <b>–0,6</b> ✓"},
+{n:9,q:"p<sub>S</sub> = 6 €, p<sub>K</sub> = 4 €, Budget = 60 €.<br>Wie lautet die korrekte Budgetgerade?",
+a:["4 · x<sub>S</sub> + 6 · x<sub>K</sub> = 60","6 · x<sub>S</sub> + 4 · x<sub>K</sub> = 10","6 · x<sub>S</sub> + 4 · x<sub>K</sub> = 60","60 · x<sub>S</sub> + 4 · x<sub>K</sub> = 6"],c:2,
+e:"Budgetgerade: p<sub>S</sub>·x<sub>S</sub> + p<sub>K</sub>·x<sub>K</sub> = Einkommen → <b>6x<sub>S</sub> + 4x<sub>K</sub> = 60</b> ✓"},
+{n:10,q:"Welches der folgenden Phänomene ist KEIN Grund für Marktversagen?",
+a:["Öffentliche Güter","Vollständiger Wettbewerb","Asymmetrische Information","Externe Effekte"],c:1,
+e:"<b>Vollständiger Wettbewerb</b> führt laut 1. Hauptsatz der Wohlfahrtsökonomik zur Pareto-Effizienz – das ist gerade das Gegenteil von Marktversagen. ✓"},
+{n:11,q:"Steuer t auf der Nachfrageseite [Grafik mit p<sub>1</sub>, p<sub>2</sub>, p<sub>3</sub>, Q<sub>1</sub>, Q<sub>2</sub>].<br>Welche Aussage zu Preis- und Mengeneffekten trifft zu?",
+a:["Nachfrager zahlen p<sub>1</sub>→p<sub>3</sub>; Menge bleibt bei Q<sub>2</sub>.","Nachfrager zahlen p<sub>3</sub>, Anbieter erhalten p<sub>2</sub>; Menge sinkt Q<sub>2</sub>→Q<sub>1</sub>.","Nachfrager zahlen p<sub>3</sub>, Anbieter erhalten p<sub>1</sub>; Menge sinkt Q<sub>2</sub>→Q<sub>1</sub>.","Anbieter tragen gesamte Steuerlast."],c:1,
+e:"Nach Einführung der Steuer: Nachfrager zahlen den höheren Preis <b>p<sub>3</sub></b>, Anbieter erhalten den niedrigeren Preis <b>p<sub>2</sub></b> (Differenz = Steuersatz t), die Menge fällt von Q<sub>2</sub> auf Q<sub>1</sub>. ✓"},
+{n:12,q:"Vollständiger Wettbewerb; K(x) = 40x, p(x) = 240 – 20x.<br>Welche Gesamtmenge wird angeboten und nachgefragt?",
+a:["x = 8","x = 10","x = 12","x = 15"],c:2,
+e:"<span class='ok-lbl'>Laut Lösungsschlüssel: C (x = 12).</span>"},
+{n:13,q:"U(x<sub>S</sub>, x<sub>K</sub>) = x<sub>S</sub><sup>2</sup> · x<sub>K</sub><sup>3</sup>. Falls im Zähler der Grenznutzen von Schokolade steht, beträgt die GRS:",
+a:["GRS = 3x<sub>K</sub> / (2x<sub>S</sub>)","GRS = 2x<sub>K</sub> / (3x<sub>S</sub>)","GRS = 3x<sub>S</sub> / (2x<sub>K</sub>)","GRS = 2x<sub>S</sub> / (3x<sub>K</sub>)"],c:3,
+e:"<span class='ok-lbl'>Laut Lösungsschlüssel: D = 2x<sub>S</sub>/(3x<sub>K</sub>).</span>"},
+{n:14,q:"Welche Flächen bezeichnen den Effizienzverlust (Wohlfahrtsverlust) nach Einführung der Steuer?<br>[Grafik aus Aufgabe 11]",
+a:["Fläche a","Flächen b und c","Fläche d","Flächen e und f"],c:1,
+e:"Der <b>Wohlfahrtsverlust (Deadweight Loss)</b> nach Einführung einer Steuer entspricht dem Dreieck zwischen altem und neuem Gleichgewicht = <b>Flächen b und c</b>. ✓"},
+{n:15,q:"Der Gleichgewichtspreis wird zweifelsfrei steigen, wenn …",
+a:["sich Angebots- und Nachfragekurve beide nach rechts verschieben.","sich die Angebotskurve nach links und die Nachfragekurve nach rechts verschiebt.","sich die Angebotskurve nach rechts und die Nachfragekurve nach links verschiebt.","sich Angebots- und Nachfragekurve beide nach links verschieben."],c:1,
+e:"Angebot ↓ (links) → Preis ↑. Nachfrage ↑ (rechts) → Preis ↑. <b>Beide Effekte treiben den Preis nach oben</b> → eindeutig Preisanstieg. ✓"},
+{n:16,q:"p<sub>B</sub> = 8 €, p<sub>F</sub> = 12 €, Budget = 96 €. Optimalbedingung: 9x<sub>F</sub> = 2x<sub>B</sub>.<br>Optimales Konsumbündel (x<sub>B</sub>*, x<sub>F</sub>*)?",
+a:["(x<sub>B</sub>*, x<sub>F</sub>*) = (6; 4)","(x<sub>B</sub>*, x<sub>F</sub>*) = (9; 2)","(x<sub>B</sub>*, x<sub>F</sub>*) = (8; 4)","(x<sub>B</sub>*, x<sub>F</sub>*) = (12; 3)"],c:3,
+e:"<span class='ok-lbl'>Laut Lösungsschlüssel: D = (12; 3).</span>"},
+{n:17,q:"Was ist ein zentraler Unterschied eines Monopols im Vergleich zum vollständigen Wettbewerb?",
+a:["Im Monopol kommt es zu strategischen Interaktionen zwischen mehreren Anbietern.","Im Monopol gilt: Grenzerlös = Grenzkosten = Preis.","Im Monopol gilt: Grenzerlös = Grenzkosten ≠ Preis.","Das Angebot des Monopols ist Pareto-effizient."],c:2,
+e:"Der Monopolist maximiert Gewinn bei <b>GE = GK</b>, setzt aber den Preis <b>p &gt; GK</b> (Preismacht). Im vollständigen Wettbewerb dagegen gilt p = GK. ✓"},
+{n:18,q:"Felix/Nina-Spiel: Felix oben→(4,5)/(2,3); unten→(3,2)/(5,4).<br>Welche Nash-Gleichgewichte gibt es?",
+a:["(Oben, Rechts) und (Unten, Links) sind Nash-Gleichgewichte.","Nur (Unten, Rechts) ist ein Nash-Gleichgewicht.","Nur (Oben, Links) ist ein Nash-Gleichgewicht.","(Oben, Links) und (Unten, Rechts) sind Nash-Gleichgewichte."],c:0,
+e:"<span class='ok-lbl'>Laut Lösungsschlüssel: A.</span> Beide genannten Strategiekombinationen sind Nash-Gleichgewichte."},
+{n:19,q:"Marktpreis p = 4 €, Fixkosten = 800 € (fallen auch bei Stilllegung an), variable Kosten = 3 €/Stück.<br>Welche Aussage ist korrekt?",
+a:["Stilllegung ist optimal, weil die Fixkosten bei Stilllegung entfallen.","Der Preis deckt die variablen Kosten pro Stück und damit einen Teil der Fixkosten.","Produktion lohnt nur, wenn der Preis die durchschnittlichen Gesamtkosten deckt.","Produktion lohnt kurzfristig immer, unabhängig vom Preis."],c:1,
+e:"p = 4 &gt; variable Kosten = 3 → es entsteht ein <b>Deckungsbeitrag</b> für die Fixkosten. Da die FK auch bei Stilllegung anfallen, lohnt Produktion kurzfristig. ✓"},
+{n:20,q:"Ein Höchstpreis unterhalb des Gleichgewichts wird auf dem Mietmarkt eingeführt.<br>Welche Konsequenz hat das?",
+a:["Es entsteht ein Angebotsüberschuss.","Es entsteht ein Nachfrageüberschuss.","Das Angebot entspricht der Nachfrage.","Das Marktergebnis ist Pareto-effizient."],c:1,
+e:"Höchstpreis &lt; Gleichgewichtspreis → Preis wird künstlich gedrückt → <b>Nachfrage übersteigt Angebot</b> → Nachfrageüberschuss (Wohnungsknappheit). ✓"},
+{n:21,q:"Indifferenzkurven IK und IK' von Julia (Äpfel/Bananen).<br>Indifferenzkurven können sich nicht schneiden, weil …",
+a:["… dies implizieren würde, dass die Punkte A und B nicht beide erreichbar wären.","… dies implizieren würde, dass der Haushalt an Punkt C ein höheres Einkommen hätte.","… dies implizieren würde, dass der Haushalt an Punkt C ein geringeres Einkommen hätte.","… dies implizieren würde, dass die Punkte A und D gleich gut wären."],c:2,
+e:"<span class='ok-lbl'>Laut Lösungsschlüssel: C.</span>"},
+{n:22,q:"Das Bertrand-Modell unterscheidet sich vom Cournot-Modell dadurch, …",
+a:["dass die Anbieter immer sequentiell und nicht simultan entscheiden.","dass im Bertrand-Modell Marktmacht besteht.","dass die Anbieter im Bertrand-Modell über die Preise konkurrieren.","dass das Bertrand-Modell immer zu höheren Preisen führt."],c:2,
+e:"Im <b>Bertrand-Modell</b> konkurrieren Anbieter über <b>Preise</b> (nicht Mengen wie im Cournot-Modell). Dies führt zum Bertrand-Paradoxon: p = GK trotz Duopol. ✓"},
+{n:23,q:"Steuer auf Sahne: Angebot sehr preisunelastisch, Nachfrage eher preiselastisch.<br>Wer trägt den größeren Teil der Steuerlast?",
+a:["Die Anbieter tragen die höhere Steuerlast.","Die Nachfrager tragen die höhere Steuerlast.","Wenn die Steuer positiv ist, hängt das Ergebnis von der Höhe der Steuer ab.","Keine der vorherigen Antworten ist korrekt."],c:0,
+e:"Die <b>Steuerlast fällt auf die unelastischere Marktseite</b>. Das Angebot ist sehr unelastisch → Anbieter können Steuer nicht weitergeben → Anbieter tragen den Großteil. ✓"},
+{n:24,q:"Der Erste Hauptsatz der Wohlfahrtsökonomik besagt, dass …",
+a:["Marktmacht und steigende Skalenerträge zu einer Pareto-effizienten Allokation führen.","vollständiger Wettbewerb zu einer Pareto-effizienten Allokation der verfügbaren Ressourcen führt.","vollständiger Wettbewerb zu einer gerechten Allokation der Ressourcen führt.","Marktmacht und steigende Skalenerträge zu einer gerechten Verteilung führen."],c:1,
+e:"<b>1. Hauptsatz:</b> Vollständiger Wettbewerb → Pareto-effiziente Allokation. (Nicht notwendigerweise gerecht!) ✓"},
+{n:25,q:"Was ist eine der Voraussetzungen dafür, dass der Erste Hauptsatz der Wohlfahrtsökonomik gilt?",
+a:["Konsumausschluss nicht möglich und keine Konsumrivalität (öffentliche Güter).","Es liegt Marktmacht vor (= kein Preisnehmerverhalten).","Anbieter und Nachfrager haben asymmetrische Informationen über private Güter.","Es gibt ein vollständiges System durchsetzbarer Eigentumsrechte."],c:3,
+e:"<span class='ok-lbl'>Laut Lösungsschlüssel: D.</span> Ein vollständiges System durchsetzbarer Eigentumsrechte ist Voraussetzung."}
+]},
+{id:"B",lbl:"Klausur B (2024)",qs:[
+{n:1,q:"Markt mit vollkommenem Wettbewerb [Grafik mit Flächen A, B, C, D].<br>Welche Aussage zum Marktgleichgewicht trifft NICHT zu?",
+a:["Die Konsumentenrente entspricht der Fläche A.","Die Produzentenrente entspricht der Fläche B.","Der Wohlfahrtsverlust entspricht der Fläche D.","Die Gesamtwohlfahrt entspricht den Flächen A + B."],c:2,
+e:"Im vollständigen Wettbewerb gibt es <b>keinen Wohlfahrtsverlust</b> (Pareto-effizient). Fläche D ist kein Wohlfahrtsverlust. C trifft NICHT zu. ✓"},
+{n:2,q:"Pommes-Markt: Kartoffeln werden teurer (Angebot ↓) UND Pommes werden unbeliebter (Nachfrage ↓).<br>Was passiert mit Gleichgewichtspreis und -menge?",
+a:["Die Gleichgewichtsmenge fällt und der Gleichgewichtspreis steigt.","Die Auswirkungen auf Gleichgewichtsmenge und -preis sind unklar.","Der Gleichgewichtspreis steigt, die Veränderung der Menge ist unklar.","Die Gleichgewichtsmenge fällt, die Veränderung des Gleichgewichtspreises ist unklar."],c:3,
+e:"Angebot↓ → Preis↑, Menge↓. Nachfrage↓ → Preis↓, Menge↓. <b>Menge eindeutig↓</b>, Preiseffekt unklar (gegenläufig). ✓"},
+{n:3,q:"Was gilt auf einem Markt mit vollkommenem Wettbewerb NICHT?",
+a:["Alle Transaktionen finden zum gleichen Preis statt.","Die Konsumentenrente ist größer null.","Der Preis im Marktgleichgewicht liegt über den Grenzkosten.","Das Marktgleichgewicht ist pareto-effizient."],c:2,
+e:"Im vollständigen Wettbewerb gilt <b>Preis = Grenzkosten</b>. Der Preis liegt NICHT über den GK. → C gilt NICHT. ✓"},
+{n:4,q:"Steuer auf Butter: Nachfrage vollkommen preisunelastisch, Butterangebot preiselastisch.<br>Wer trägt den größeren Teil der Steuerlast?",
+a:["Die Nachfrager tragen den größeren Teil der Steuerlast.","Die Anbieter tragen den größeren Teil der Steuerlast.","Welche Marktseite mehr trägt, hängt von der Steuerhöhe ab.","Keine der Aussagen (A)–(C) ist richtig."],c:0,
+e:"Vollkommen <b>unelastische Nachfrage</b> → Nachfrager können nicht ausweichen → sie tragen die gesamte Steuerlast. ✓"},
+{n:5,q:"Tabelle: Preis 50 bis 110, Nachfrage 1000 bis 100. Fixkosten = 1.000 €, GK = 50 €.<br>Welche Aussage ist richtig?",
+a:["Eine Erhöhung des Preises führt für das Unternehmen immer zu einem Rückgang der Gewinne.","Bei Preis 80 € beträgt der Gewinn des Unternehmens 15.000 €.","Bei Preis 100 € ist der Gewinn größer als bei Preis 80 €.","Bei Preis 90 € ist der Gewinn größer als bei Preis 70 €."],c:3,
+e:"G(90) = (90–50)·400 – 1.000 = 15.000. G(70) = (70–50)·600 – 1.000 = 11.000. <b>15.000 &gt; 11.000</b> → D korrekt. ✓"},
+{n:6,q:"Isogewinnkurven Cheerios (keine Fixkosten, GK = 2 $/Pfund). Punkte A (≈23k$), B (≈34k$), C (≈10k$).<br>Welche Schlussfolgerung ist richtig?",
+a:["In Punkt A ist die Gewinnmarge des Unternehmens höher als in Punkt C.","In Punkt B ist die Produzentenrente des Unternehmens höher als in Punkt C.","In Punkt B und Punkt C sind die Gesamtkosten des Unternehmens identisch.","In Punkt A könnte das Unternehmen seine Gewinne erhöhen, indem es den Preis erhöht."],c:0,
+e:"Punkt A liegt auf einer <b>höheren Isogewinnkurve</b> als C. Bei höherem Preis und geringerer Menge ist die Gewinnmarge (Preis – GK) höher. ✓"},
+{n:7,q:"Noah, Berat und Carolina: dieselbe Zahlungsbereitschaft. Kaufen je ein Ticket für 100 €.<br>Konsumentenrente zusammen = 90 €. ZB jedes Einzelnen?",
+a:["100 Euro.","Kleiner als 100 Euro.","130 Euro.","Über die ZB können wir keine Aussage treffen."],c:2,
+e:"KR = ZB – Preis. 90 / 3 = 30 € KR pro Person. ZB = 100 + 30 = <b>130 €</b>. ✓"},
+{n:8,q:"Ultimatum-Spiel: Laborexperimentdaten USA vs. Kenia (Grafik).<br>Welche Aussage ist auf Basis der Informationen richtig?",
+a:["Ein Angebot von 30% wird in Kenia in mehr als 80% der Fälle angenommen.","In den USA machen Vorschlagende häufiger niedrige Angebote von 10–20% als in Kenia.","Die Unterschiede im Verhalten könnten auf Unterschiede in den sozialen Normen hindeuten.","Keine der Aussagen (A)–(C) ist richtig."],c:2,
+e:"Kulturelle Unterschiede im Fairnessempfinden erklären die unterschiedlichen Annahmequoten in USA und Kenia. ✓"},
+{n:9,q:"Öffentliches-Gut-Spiel: Beiträge 3 + 6 + 5 + 10 = 24 €. Verdoppelt = 48 €, je 4 Personen = 12 €.<br>Auszahlung des Teilnehmers mit Beitrag 6?",
+a:["22 Euro.","18 Euro.","16 Euro.","13 Euro."],c:2,
+e:"Restguthaben = 10 – 6 = 4 €. Gruppenanteil = 48 / 4 = 12 €. Auszahlung = 4 + 12 = <b>16 €</b>. ✓"},
+{n:10,q:"Jäger-Spiel: H/H=(3,3), H/Hase=(0,2), Hase/H=(2,0), Hase/Hase=(1,1).<br>Welche Aussage ist richtig?",
+a:["Das Spiel hat genau 1 Nash-GG in reinen Strategien; pareto-ineffizient.","Das Spiel hat genau 2 Nash-GGe; eines ist ein GG in dominanten Strategien.","Das Spiel hat genau 2 Nash-GGe; (H,H) pareto-effizient, (Hase,Hase) pareto-dominiert.","Das Spiel hat genau 1 Nash-GG; pareto-effizient."],c:2,
+e:"(H,H): kein Abweichungsanreiz (3&gt;2) → Nash-GG. (Hase,Hase): kein Abweichungsanreiz (1&gt;0) → Nash-GG. <b>2 Nash-GGe</b>. (H,H)=(3,3) ist pareto-effizient; (Hase,Hase) wird pareto-dominiert. ✓"},
+{n:11,q:"Welche der Aussagen über Nash-Gleichgewichte und dominante Strategien ist richtig?",
+a:["Wenn keiner der Spieler eine dominante Strategie hat, hat das Spiel kein Nash-Gleichgewicht.","Eine dominante Strategie kann nicht Teil eines Nash-Gleichgewichts sein.","Ein Nash-Gleichgewicht ist immer auch ein Gleichgewicht in dominanten Strategien.","Ein Gleichgewicht in dominanten Strategien ist immer auch ein Nash-Gleichgewicht."],c:3,
+e:"Wenn jeder Spieler seine dominante Strategie spielt, hat keiner einen Anreiz abzuweichen → das ist per Definition ein <b>Nash-Gleichgewicht</b>. ✓"},
+{n:12,q:"Alex liebt jede Art von Schokolade. Vollmilch und Zartbitter sind für ihn vollkommen gleichwertig.<br>Welche Abbildung zeigt Alex' Indifferenzkurven?",
+a:["Abbildung (a) – fallende konvexe Kurven","Abbildung (b) – L-förmige Kurven","Abbildung (c) – gerade Linien mit negativer Steigung","Abbildung (d) – waagerechte Linien"],c:2,
+e:"<b>Perfekte Substitute</b> → lineare (gerade) Indifferenzkurven mit konstanter Steigung –1. Abbildung (c). ✓"},
+{n:13,q:"Alexa hat ein fixes Budget von 500 € für Kleidung und Nahrung.<br>Was gilt für die optimale Konsumentscheidung von Alexa?",
+a:["Alexas GRS ist gleich dem Grenznutzen der Güter.","Alexas GRS ist immer gleich Null.","Alexas GRS ist gleich der Summe der Preise.","Alexas GRS ist gleich dem Anstieg der Budgetgerade."],c:3,
+e:"Im Optimum gilt: <b>GRS = –(p<sub>1</sub>/p<sub>2</sub>)</b> = Anstieg der Budgetgerade. ✓"},
+{n:14,q:"BIP: 2021: nom. 100.000 €, Index=100. 2023: nom. 121.000 €, Index=110.<br>Reales BIP pro Kopf 2023 (in Preisen von 2021)?",
+a:["121.000 EUR","114.400 EUR","111.000 EUR","110.000 EUR"],c:3,
+e:"Reales BIP<sub>2023</sub> = nom. BIP<sub>2023</sub> / Preisindex<sub>2023</sub> × 100 = 121.000 / 110 × 100 = <b>110.000 €</b>. ✓"},
+{n:15,q:"Wie hoch war die Wachstumsrate des realen BIP pro Kopf von Utopia im Jahr 2022?<br>(2022: nom. 108.000 €, Index=104)",
+a:["12,0%","8,0%","4,0%","3,8%"],c:3,
+e:"Real 2021 = 100.000. Real 2022 = 108.000/104×100 ≈ 103.846. Wachstum ≈ (103.846–100.000)/100.000 ≈ <b>3,8%</b>. ✓"},
+{n:16,q:"Ökonomen sehen die Idee, in Modellen Annahmen zu treffen, im Allgemeinen als …",
+a:["Gute Idee, da ein Modell ohne Annahmen leichter empirisch widerlegt werden könnte.","Schlechte Idee, da wichtige Aspekte nicht im Modell berücksichtigt werden.","Gute Idee, da dieses Vorgehen dabei hilft, die komplexe Welt auf einfachere Art zu beschreiben.","Schlechte Idee, da dies zu Problemen bei der Datenbeschaffung führt."],c:2,
+e:"Annahmen <b>vereinfachen die Realität</b>, um wesentliche Zusammenhänge hervorzuheben und das Verständnis komplexer Phänomene zu erleichtern. ✓"},
+{n:17,q:"Bernds Produktionsmöglichkeitenkurve: 6 Tonnen Weizen oder 4 Tonnen Mais.<br>Wie hoch sind Bernds Opportunitätskosten der Produktion von 2 Tonnen Mais?",
+a:["3,0 Tonnen Weizen","2,0 Tonnen Weizen","1,5 Tonnen Weizen","1,3 Tonnen Weizen"],c:0,
+e:"OPK 1 t Mais = 6/4 = 1,5 t Weizen. Für 2 t Mais: 2 × 1,5 = <b>3,0 t Weizen</b>. ✓"},
+{n:18,q:"Bernd (PMK: 6W/4M) und Paul (PMK: 8W/10M). Beide sind Selbstversorger, dann Handelsmöglichkeit.<br>Welche Schlussfolgerung kann gezogen werden?",
+a:["Wenn Handel möglich ist, wird Bernd nur noch Weizen produzieren und Paul nur noch Mais.","Paul hat kein Interesse zu handeln, da er in der Produktion beider Güter einen absoluten Vorteil hat.","Durch Handel wird Bernd benachteiligt werden, da er einen absoluten Nachteil hat.","Keine der Schlussfolgerungen (A)–(C) kann auf Basis der gegebenen Informationen gezogen werden."],c:3,
+e:"Paul hat absoluten Vorteil in beiden Gütern, aber komparative Vorteile (OPK) müssen für Spezialisierung betrachtet werden. Ohne Preisinformation: <b>keine sichere Aussage</b> möglich. ✓"},
+{n:19,q:"Welche Aussage zu wirtschaftswissenschaftlichen Experimenten ist richtig?",
+a:["Da nur ein kleiner Teil der Bevölkerung teilnimmt, sind Experimente nicht geeignet, kausale Zusammenhänge zu identifizieren.","Durch die kontrollierte Veränderung einer einzelnen Einflussgröße können Experimente kausale Auswirkungen besser verstehen (ceteris-paribus).","Experimente haben stärkere Aussagekraft, wenn Teilnehmer selbst auswählen können, ob sie Treatment- oder Kontrollgruppe sind.","Alle Aussagen (A)–(C) sind richtig."],c:1,
+e:"Das <b>Ceteris-paribus-Prinzip</b> ermöglicht durch kontrollierte Variation kausale Schlüsse. ✓"},
+{n:20,q:"Handyproduzent: 10.000 Smartphones zu 500 €. Nach Preiserhöhung auf 600 €: Nachfrage=9.000.<br>Preiselastizität der Nachfrage?",
+a:["10","2","0,5","0,1"],c:2,
+e:"ε = (ΔQ/Q) / (ΔP/P) = (–1.000/10.000) / (100/500) = –0,1 / 0,2 = –0,5. Betrag = <b>0,5</b>. ✓"},
+{n:21,q:"Produktionsmöglichkeitenkurve und Indifferenzkurven für Alina (Freizeit/Klausurpunkte).<br>Welche Aussage ist richtig?",
+a:["Punkt B ist optimal, da Alina dort die meisten Klausurpunkte erzielt.","In Punkt E würde es sich lohnen, eine Stunde weniger zu lernen.","Punkt F ist optimal, da er auf der höchsten Indifferenzkurve liegt.","Keine der Aussagen (A)–(C) ist richtig."],c:3,
+e:"F liegt außerhalb der PMK (nicht erreichbar). B liegt zwar auf der PMK, aber nicht am Optimum. → <b>D: keine der Aussagen korrekt</b>. ✓"},
+{n:22,q:"Cola-Preis steigt, alles andere konstant. Michael konsumiert nun weniger Cola und mehr Pizza.<br>Schlussfolgerung?",
+a:["Einkommenseffekt↑Pizza, Substitutionseffekt↓Pizza; insgesamt dominiert EE.","Einkommenseffekt↓Pizza, Substitutionseffekt↑Pizza; insgesamt dominiert SE.","Einkommenseffekt↓Cola, Substitutionseffekt↑Cola; insgesamt dominiert EE.","Einkommenseffekt↑Cola, Substitutionseffekt↓Cola; insgesamt dominiert SE."],c:1,
+e:"Cola teurer → Realeinkommen↓ → Nachfrage nach Pizza (normales Gut) ↓ (<b>EE</b>). Cola teurer → mehr Pizza als Substitut (<b>SE</b>). Da insgesamt mehr Pizza: <b>SE dominiert EE</b>. ✓"},
+{n:23,q:"Welche der Aussagen über prozedurale Fairnessbeurteilungen ist korrekt?",
+a:["Eine sehr ungleiche Einkommensverteilung wird anhand prozeduraler Fairness stets als unfair empfunden.","Zwei Personen mit identischen Vorstellungen zur prozeduralen Fairness beurteilen substantielle Fairness identisch.","Allokationen, die als prozedural fair empfunden werden, sind pareto-effizient.","Keine der Aussagen (A)–(C) ist richtig."],c:3,
+e:"Prozedurale Fairness (fairer Prozess) und substantielle Fairness (faires Ergebnis) sind <b>unabhängig</b> voneinander. Keine der Aussagen A–C ist allgemein korrekt. ✓"},
+{n:24,q:"Was ist eine pareto-effiziente Allokation?",
+a:["Ein Zustand, in dem es möglich ist, ein Individuum besser zu stellen und ein anderes auch besser zu stellen.","Ein Zustand, in dem es nicht möglich ist, ein Individuum besser zu stellen, ohne ein anderes schlechter zu stellen.","Ein Zustand, in dem es möglich ist, ein Individuum besser zu stellen, ohne ein anderes schlechter zu stellen.","Ein Zustand, in dem die Ressourcen gleichverteilt sind."],c:1,
+e:"<b>Pareto-Effizienz</b>: Es ist nicht möglich, jemanden besser zu stellen, ohne jemand anderen schlechter zu stellen. ✓"}
+]},
+{id:"P",lbl:"Probeklausur 2022",qs:[
+{n:1,q:"Infolge einer 1-prozentigen Einkommenserhöhung erhöht sich die Nachfrage nach iFons um 5 Prozent.<br>Welchen Schluss können Sie daraus ziehen?",
+a:["Ein iFon ist ein inferiores Gut.","Ein iFon ist ein normales Gut.","Ein iFon ist ein Giffen-Gut.","Keine der Antworten ist korrekt."],c:1,
+e:"Einkommenselastizität &gt; 0 → <b>normales Gut</b> (sogar Luxusgut, da Elastizität &gt; 1). ✓"},
+{n:2,q:"MB: 5 DAX oder 10 Mittelständler/Jahr. ECG: 1 DAX oder 5 Mittelständler/Jahr.<br>Komparative Vorteile?",
+a:["Weder MB noch ECG hat einen komparativen Vorteil.","Beide haben komparativen Vorteil in beiden Unternehmen.","MB: DAX; ECG: Mittelständler.","ECG: DAX; MB: Mittelständler."],c:3,
+e:"MB-OPK DAX = 2 Mittelst. ECG-OPK DAX = 5. ECG günstiger bei DAX. MB günstiger bei Mittelstand. → <b>D ✓</b>"},
+{n:3,q:"Bei einer elastischen Nachfrage (|ε| &gt; 1) …",
+a:["überwiegt der Preiseffekt den Mengeneffekt; Preissenkung führt zu höheren Erlösen.","überwiegt der Mengeneffekt den Preiseffekt; Preissenkung führt zu geringeren Erlösen.","überwiegt der Mengeneffekt den Preiseffekt; Preissenkung führt zu höheren Erlösen.","überwiegt der Preiseffekt den Mengeneffekt; Preissenkung führt zu geringeren Erlösen."],c:2,
+e:"|ε| &gt; 1: Mengenzunahme überwiegt Preissenkung → <b>Erlös steigt bei Preissenkung</b>. ✓"},
+{n:4,q:"Der BIP-Deflator gibt an …",
+a:["… um wie viel Prozent sich das Preisniveau gegenüber der Vorperiode verändert hat.","… wie sich der Nominalwert der im Basisjahr verbrauchten Güter verändert.","… was die Mengen des Berichtsjahres zu fairen Preisen kosten würden.","Keine der Antworten ist korrekt."],c:3,
+e:"BIP-Deflator = (nom. BIP / reales BIP) × 100. Keine der Beschreibungen A–C ist exakt korrekt. ✓"},
+{n:5,q:"Tom/Jerry Hirschjagd: H/H=(50,50), H/K=(0,30), K/H=(30,0), K/K=(30,30).<br>Dominante Strategien?",
+a:["Tom hat eine dominante Strategie.","Jerry hat eine dominante Strategie.","Beide Jäger haben eine dominante Strategie.","Es gibt keine dominierten Strategien."],c:3,
+e:"Weder Tom noch Jerry hat eine dominante Strategie: Hirsch ist besser wenn der andere Hirsch jagt; Kaninchen ist besser wenn der andere Kaninchen jagt. <b>Keine dominante Strategie</b>. ✓"},
+{n:6,q:"Gleiche Auszahlungsmatrix aus Aufgabe 5. Welche Nash-Gleichgewichte gibt es?",
+a:["(H,H) und (K,K) sind Nash-Gleichgewichte des Spiels.","(H,K) ist das einzige Nash-GG.","(K,K) ist das einzige Nash-GG.","(H,H) ist das einzige Nash-GG."],c:0,
+e:"(H,H): 50 &gt; 30, kein Abweichungsanreiz → Nash-GG. (K,K): 30 &gt; 0, kein Abweichungsanreiz → Nash-GG. <b>Beide</b> sind Nash-GGe. ✓"},
+{n:7,q:"Der Begriff Opportunitätskosten beschreibt …",
+a:["… den Preis für eine zusätzliche Einheit des Gutes.","… den Preis für die Ressourcen, die für das Gut aufgewendet wurden.","… die Summe aller alternativen Möglichkeiten.","… den Nutzen, den man alternativ hätte erreichen können."],c:3,
+e:"Opportunitätskosten = <b>entgangener Nutzen der besten Alternative</b>. ✓"},
+{n:8,q:"Ein Monopolist …",
+a:["… ist ein Preisnehmer und kann nur Nullgewinne machen.","… ist kein Preisnehmer und kann keine Gewinne machen.","… erzielt ein Gewinnmaximum, wenn Preis = GK = DK.","Keine der vorherigen Antworten ist korrekt."],c:3,
+e:"Monopolist ist <b>Preissetzer</b>; kann positive Gewinne machen; Optimum bei GE = GK, aber p &gt; GK. ✓"},
+{n:9,q:"Monopol: p(x) = 14 – 3x, K(x) = 2x + 6.<br>Die gewinnmaximale Monopolmenge beträgt …",
+a:["16","8","6","2"],c:3,
+e:"G'(x) = 14 – 6x – 2 = 12 – 6x = 0 → <b>x = 2</b>. ✓"},
+{n:10,q:"Bei vollkommenem Wettbewerb gilt im langfristigen Marktgleichgewicht …",
+a:["… Unternehmen produzieren nicht mit minimalen Stückkosten.","… Unternehmen machen Gewinne; Preis = GK = DK.","… Unternehmen machen keine Gewinne; Preis = GK = DK.","… Unternehmen machen Gewinne; Preis = GK."],c:2,
+e:"Langfristig: Markteintritt bis Gewinn = 0 → <b>p = GK = DK</b> (Minimum der DK-Kurve). ✓"},
+{n:11,q:"Amelie: Budget 21 €, p<sub>x</sub> = 3 €, p<sub>y</sub> = 4 €, U(x,y) = min(x,y).<br>Optimum?",
+a:["3 Einheiten von x und 3 Einheiten von y","4 Einheiten von x und 4 Einheiten von y","7 Einheiten von x und 0 Einheiten von y","Das Optimum kann nicht berechnet werden."],c:0,
+e:"Perfekte Komplemente: Optimum bei x = y. Budgetgerade: 3x + 4x = 21 → 7x = 21 → x = 3. <b>Optimum: (3, 3)</b>. ✓"},
+{n:12,q:"Pareto-Effizienz ist …",
+a:["… immer ein Zustand, in dem die Ressourcen gleichverteilt sind.","… ein Zustand, in dem es möglich ist, jemanden besser zu stellen, ohne einen anderen schlechter zu stellen.","… ein Zustand, in dem es nicht möglich ist, jemanden besser zu stellen, ohne einen anderen schlechter zu stellen.","… ein Zustand, in dem es möglich ist, jemanden besser zu stellen, und einen anderen auch besser."],c:2,
+e:"<b>Pareto-Effizienz</b>: Kein Individuum kann besser gestellt werden, ohne ein anderes schlechter zu stellen. ✓"},
+{n:13,q:"D(p) = 7 – p, S(p) = 2p – 2. Welche der Aussagen trifft zu?",
+a:["Die Gleichgewichtsmenge beträgt 4.","Die Gleichgewichtsmenge beträgt 3.","Der Gleichgewichtspreis beträgt 4.","Der Gleichgewichtspreis beträgt 5."],c:0,
+e:"7 – p = 2p – 2 → 9 = 3p → p* = 3. x* = 7 – 3 = <b>4</b>. Gleichgewichtsmenge = 4. ✓"},
+{n:14,q:"Die Summe aller individuellen Vorteile der Nachfrager aus dem Marktpreis definiert …",
+a:["… die Wohlfahrt.","… die Produzentenrente.","… die Konsumentenrente.","… die Steuerinzidenz."],c:2,
+e:"<b>Konsumentenrente</b> = Summe der Differenzen zwischen Zahlungsbereitschaft und Marktpreis. ✓"},
+{n:15,q:"Im Haushaltsoptimum ist die Grenzrate der Substitution …",
+a:["… gleich der Summe der Preise.","… gleich dem Grenznutzen der Güter.","… gleich dem Anstieg der Budgetgerade.","… immer gleich Null."],c:2,
+e:"Im Optimum: <b>GRS = –(p<sub>x</sub>/p<sub>y</sub>)</b> = Anstieg der Budgetgerade. ✓"},
+{n:16,q:"Ein Haushalt hat die Nutzenfunktion U(x,y) = min(x,y). Welche Aussage ist richtig?",
+a:["Die Indifferenzkurven verlaufen als einzelne Gerade.","Im Optimum konsumiert der Haushalt doppelt so viele Einheiten von x wie von y.","Die Güter x und y sind perfekte Komplemente.","Keine der vorherigen Antworten ist korrekt."],c:2,
+e:"min(x,y) → L-förmige Indifferenzkurven → <b>perfekte Komplemente</b>. ✓"},
+{n:17,q:"Welche Aussage zum Monopolmarkt ist korrekt?",
+a:["Die Allokation ist nicht effizient, da vorteilhafte Tauschmöglichkeiten ungenutzt bleiben.","Die Allokation ist effizient, da vorteilhafte Tauschmöglichkeiten ungenutzt bleiben.","Die Allokation ist nicht effizient, da alle vorteilhaften Tauschmöglichkeiten genutzt werden.","Die Allokation ist effizient, da alle vorteilhaften Tauschmöglichkeiten genutzt werden."],c:0,
+e:"Monopol produziert zu wenig (p &gt; GK) → <b>Wohlfahrtsverlust</b> → nicht Pareto-effizient. ✓"},
+{n:18,q:"Reales BIP 2021 (Basisjahr 2020):<br>Brot: 2020: p=6, Q=13; 2021: p=7, Q=15. Wein: 2020: p=8, Q=9; 2021: p=10, Q=9.",
+a:["150","162","181","195"],c:1,
+e:"Reales BIP<sub>2021</sub> zu Preisen 2020: Brot = 6×15 = 90. Wein = 8×9 = 72. Gesamt = <b>162</b>. ✓"}
+]}
+];
+
+var cur=0,sub=false,ans={};
+var total=D.reduce(function(a,s){return a+s.qs.length},0);
+function k(si,qi){return si+'_'+qi}
+
+function tabs(){
+  document.getElementById('tabRow').innerHTML=D.map(function(s,i){
+    return '<div class="tab'+(i===cur?' on':'')+'" onclick="sw('+i+')">'+s.lbl+'</div>';
+  }).join('');
+}
+function sw(i){if(sub)return;cur=i;tabs();renderQs();}
+
+function renderQs(){
+  var s=D[cur],h='<div class="sec-lbl">'+s.lbl+' — '+s.qs.length+' Fragen</div>';
+  for(var i=0;i<s.qs.length;i++)h+=bq(cur,i);
+  document.getElementById('qArea').innerHTML=h;
+}
+
+function bq(si,qi){
+  var q=D[si].qs[qi],sel=ans[k(si,qi)],cc='qc'+(sel!==undefined?' done':'');
+  var opts='';
+  for(var oi=0;oi<q.a.length;oi++){
+    var cl='opt',b=String.fromCharCode(65+oi);
+    if(sub){if(oi===q.c){cl='opt ok';b='✓';}else if(sel===oi){cl='opt bad';b='✗';}}
+    else if(sel===oi){cl='opt sel';}
+    var cl2=sub?'':'onclick="pick('+si+','+qi+','+oi+')"';
+    opts+='<div class="'+cl+'" '+cl2+'><div class="badge">'+b+'</div><div class="ot">'+q.a[oi]+'</div></div>';
+  }
+  var ec='expl'+(sub?' on':''),ec2='';
+  if(sub){
+    var ok=sel===q.c;
+    ec2=(ok?'<span class="ok-lbl">✓ Richtig!</span>':'<span class="bad-lbl">✗ Falsch — Richtige Antwort: '+String.fromCharCode(65+q.c)+'</span>')+'<br><br>'+q.e;
+  }
+  return '<div class="'+cc+'" id="q_'+si+'_'+qi+'"><div class="qh"><div class="qn">Nr. '+q.n+'</div><div class="qt">'+q.q+'</div></div><div class="opts">'+opts+'</div><div class="'+ec+'">'+ec2+'</div></div>';
+}
+
+function pick(si,qi,oi){
+  if(sub)return;
+  ans[k(si,qi)]=oi;
+  var el=document.getElementById('q_'+si+'_'+qi);
+  var tmp=document.createElement('div');
+  tmp.innerHTML=bq(si,qi);
+  el.parentNode.replaceChild(tmp.firstChild,el);
+  prog();
+}
+
+function prog(){
+  var d=Object.keys(ans).length;
+  document.getElementById('pf').style.width=Math.round(d/total*100)+'%';
+  document.getElementById('btnSub').textContent='Auswertung anzeigen ('+d+'/'+total+' beantwortet)';
+}
+
+function go(){
+  sub=true;
+  var cor=0,wr=0,sk=0;
+  D.forEach(function(s,si){s.qs.forEach(function(q,qi){var sel=ans[k(si,qi)];if(sel===undefined)sk++;else if(sel===q.c)cor++;else wr++;});});
+  var pct=Math.round(cor/total*100),pass=pct>=60;
+  var rb=document.getElementById('resBanner');
+  rb.className='res '+(pass?'pass':'fail');rb.style.display='block';
+  var sw=Math.round(cor/total*100);
+  rb.innerHTML='<h2>'+(pass?'Bestanden! ':'Nicht bestanden — ')+pct+'% ('+cor+'/'+total+' richtig)</h2>'
+    +'<p>'+(pass?'Sehr gut! Unten siehst du alle Erklärungen.':'Schau dir die Erklärungen an — übe die markierten Fragen nochmal.')+'</p>'
+    +'<div class="score-bar"><div class="score-fill '+(pass?'pass':'fail')+'" style="width:'+sw+'%"></div></div>'
+    +'<div class="pills"><span class="pill pc">✓ '+cor+' richtig</span><span class="pill pw">✗ '+wr+' falsch</span><span class="pill ps">○ '+sk+' offen</span></div>'
+    +'<button class="btn-reset" onclick="reset()">↺ Quiz zurücksetzen</button>';
+  document.getElementById('btnSub').style.display='none';
+  var h='';
+  D.forEach(function(s,si){h+='<div class="sec-lbl">'+s.lbl+'</div>';for(var qi=0;qi<s.qs.length;qi++)h+=bq(si,qi);});
+  document.getElementById('qArea').innerHTML=h;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function reset(){
+  sub=false;ans={};
+  document.getElementById('resBanner').style.display='none';
+  document.getElementById('btnSub').style.display='block';
+  document.getElementById('btnSub').textContent='Auswertung anzeigen';
+  document.getElementById('pf').style.width='0';
+  cur=0;tabs();renderQs();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+tabs();renderQs();
+</script>
+</body>
+</html>
